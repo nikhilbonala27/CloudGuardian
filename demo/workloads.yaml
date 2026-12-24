@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cg-demo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workload
+  namespace: cg-demo
+data:
+  worker.py: |
+    import os
+    import time
+    # Small, predictable CPU and memory utilization; no external calls.
+    mb = int(os.getenv("ALLOC_MIB", "32"))
+    payload = bytearray(mb * 1024 * 1024)
+    for i in range(0, len(payload), 4096):
+        payload[i] = 1
+    busy = float(os.getenv("BUSY_SECONDS", "0.05"))
+    while True:
+        start = time.monotonic()
+        while time.monotonic() - start < busy:
+            sum(i * i for i in range(250))
+        time.sleep(max(0.01, 1.0 - busy))
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-worker
+  namespace: cg-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-worker
+  template:
+    metadata:
+      labels:
+        app: payment-worker
+    spec:
+      containers:
+        - name: worker
+          image: python:3.12-alpine
+          command: ["python", "/demo/worker.py"]
+          env:
+            - name: ALLOC_MIB
+              value: "32"
+            - name: BUSY_SECONDS
+              value: "0.04"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              cpu: 750m
+              memory: 384Mi
+          volumeMounts:
+            - name: script
+              mountPath: /demo
+      volumes:
+        - name: script
+          configMap:
+            name: workload
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-worker
+  namespace: cg-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-worker
+  template:
+    metadata:
+      labels:
+        app: order-worker
+    spec:
+      containers:
+        - name: worker
+          image: python:3.12-alpine
+          command: ["python", "/demo/worker.py"]
+          env:
+            - name: ALLOC_MIB
+              value: "80"
+            - name: BUSY_SECONDS
+              value: "0.14"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: script
+              mountPath: /demo
+      volumes:
+        - name: script
+          configMap:
+            name: workload

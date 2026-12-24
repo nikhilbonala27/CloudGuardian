@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CloudGuardian — Kubernetes rightsizing</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">CG</div>
+      <div><strong>CloudGuardian</strong><span>Infrastructure intelligence</span></div>
+    </div>
+    <span class="readonly"><span class="dot"></span> Read-only</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">RESOURCE RIGHTSIZING</p>
+        <h1>Cluster optimization</h1>
+        <p>Find underutilized requests, investigate scaling risks and export reviewable patches.</p>
+      </div>
+      <div class="scan-controls">
+        <label for="source">Metrics source</label>
+        <div class="control-row">
+          <select id="source"><option value="demo">Synthetic demo</option><option value="live">Live cluster</option></select>
+          <button id="scan" class="primary">Run scan</button>
+        </div>
+      </div>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite">Loading demo data…</div>
+    <section class="stats" aria-label="Scan summary">
+      <article class="stat"><span>Deployments analyzed</span><strong id="deployments">—</strong><small>Current scan inventory</small></article>
+      <article class="stat"><span>Rightsizing candidates</span><strong id="opportunities">—</strong><small>At least one request draft</small></article>
+      <article class="stat accent"><span>CPU request reduction</span><strong id="cpu">—</strong><small>Across declared replicas</small></article>
+      <article class="stat accent"><span>Memory request reduction</span><strong id="memory">—</strong><small>Across declared replicas</small></article>
+    </section>
+    <section class="workspace" aria-label="Deployment review">
+      <article class="panel list-panel">
+        <div class="panel-heading">
+          <div><h2>Deployments</h2><p id="window">Observation window</p></div>
+          <button class="secondary small" id="download-report" disabled>Export JSON</button>
+        </div>
+        <div id="filters" class="filters">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="opportunity">Opportunities</button>
+          <button class="filter" data-filter="review">Needs review</button>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Workload</th><th>Status</th><th>CPU reduction</th><th>Memory</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+      </article>
+      <article class="panel details-panel">
+        <div class="panel-heading"><div><h2 id="detail-title">Deployment details</h2><p id="detail-meta">Select a deployment</p></div><span id="detail-status"></span></div>
+        <div id="details" class="details"></div>
+      </article>
+    </section>
+    <section class="panel assistant" id="agent-panel">
+      <div class="panel-heading">
+        <div><h2>Agent investigation</h2><p>Give CloudGuardian a goal. LangGraph orchestrates evidence collection, validation and draft generation.</p></div>
+        <span class="tag opportunity">MCP tools</span>
+      </div>
+      <div class="agent-controls">
+        <div class="agent-mode">
+          <label for="planner">Investigation mode</label>
+          <select id="planner"><option value="scripted">Scripted workflow · no AI</option><option value="ollama">Local Ollama · AI agent</option></select>
+        </div>
+        <p id="mode-help">The scripted mode demonstrates the real LangGraph + MCP workflow without a model. It is not AI.</p>
+      </div>
+      <form id="ask-form">
+        <div class="goal-wrap"><label for="question">Optimization goal</label><input id="question" maxlength="4000" value="Investigate checkout/payment-api and generate a validated patch" required></div>
+        <button class="primary" id="ask">Investigate</button>
+      </form>
+      <div class="agent-body">
+        <div id="agent-status" class="agent-status" role="status" aria-live="polite">Ready to investigate demo metrics.</div>
+        <div id="agent-plan" class="agent-plan" hidden><h3>Investigation plan</h3><p id="plan-text"></p></div>
+        <div class="agent-grid">
+          <div>
+            <div class="agent-section-heading"><h3>Execution trace</h3><span id="trace-count">0 calls</span></div>
+            <div id="agent-trace" class="agent-trace"><p class="empty">Tool activity will appear here as the investigation runs.</p></div>
+          </div>
+          <div>
+            <div class="agent-section-heading"><h3>Verified results</h3><span id="result-mode"></span></div>
+            <div id="agent-result"><p class="empty">Validated findings and YAML drafts will appear here. No cluster writes are allowed.</p></div>
+          </div>
+        </div>
+        <div id="answer" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <footer>CloudGuardian · Analysis only · Request capacity reductions are not guaranteed cloud-bill savings.</footer>
+</body>
+</html>
