@@ -11,3 +11,4 @@ build/
 output/
 .kube/
 info.md
+.vscode/
